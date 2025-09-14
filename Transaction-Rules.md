@@ -48,7 +48,7 @@ The following fields can be modified:
 *   Mute `bool`
 *   Date `datetime.date`
 *   Reference Date `datetime.date`
-*   Amount `Positive Decimal`
+*   Amount `Positive Decimal`, `int`, `str (still needs to be a valid number`, `float`
 *   Description `str | None`
 *   Notes `str | None`
 *   Internal ID `str | None`
