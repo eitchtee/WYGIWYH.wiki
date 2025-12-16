@@ -210,7 +210,7 @@ mapping:
         replacement: ""
 ```
 
-### deduplication
+### deduplication `optional`
 
 Currently there's only one deduplication rule type:
 
@@ -234,6 +234,9 @@ deduplication:
       - entities
     match_type: strict
 ```
+
+> [!NOTE]
+> This is optional, omit it from your config file to disable deduplication.
 
 ## New versions
 
