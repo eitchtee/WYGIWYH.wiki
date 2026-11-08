@@ -9,7 +9,8 @@ When creating a new provider you'll have some options:
 - **Service Name**: For displaying only, pick a descriptive name
 - **Service Type**: Pick from one of our built-in providers. _You can open an issue or a PR to add your own providers_
 - **Active**: If the provider should be ran, deactivated providers won't be ran
-- **Single exchange rate**: If true, this provider will create one Exchange Rate and update it continuously, otherwise, a new Exchange Rate will be created each time (great for avoiding database clutter)
+- **One exchange rate per day**: If true, each fetch updates that day's Exchange Rate instead of adding a new one
+- **Exchange rates to keep**: The most Exchange Rates kept per currency pair, the oldest are deleted first. Leave empty to keep them all. Investments use past rates for their history, so keep this empty or high if you track investments
 - **API Key**: Optional, only required if the selected provider requires an API Key
 - **Interval Type**: How intervals should be interpreted
 - **Interval**: The interval to fetch new Exchange Rates (based on Interval Type)
