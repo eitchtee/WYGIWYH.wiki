@@ -18,6 +18,10 @@ From there you can click the + button to either add a new profile from scratch o
 
 After adding a Import Profile, each profile will have a `Import` button, you can click it to upload a file.
 
+For profiles that import transactions, you can also pick an **Account**. Every transaction in the file goes into that account, overriding whatever the profile's `account` mapping says. Leave it empty to let the profile decide. This lets a single profile serve several accounts at the same bank. The picked account is shown on the run.
+
+When importing through the API, send it as `account_id` to `POST /api/import/import/`.
+
 # Seeing Import status
 
 All Import Profiles have a `Runs` button, click there to seem information about the file you imported.
@@ -114,6 +118,44 @@ Transformations allow you to transform a value before it is coerced.
 |----------|----------|-------------|------------------------------|
 | type     | str      | *required   | "hash"                       |
 |  fields  | list     | *required   | CSV Columns to hash together |
+
+##### line
+
+Reads a line of the file as text, including lines outside the table, like a header that names the account. Use it on a mapping without a `source`, and clean the result up with `regex` or `replace`.
+
+| **name** | **type**      | **default** | **definition**                                                                                                     |
+|----------|---------------|-------------|--------------------------------------------------------------------------------------------------------------------|
+| type     | str           | *required   | "line"                                                                                                             |
+| line     | int           | *required   | Line to read, counted from 1 at the top of the file. Lines skipped by `skip_lines` or above `start_row` count too. |
+| column   | Optional[int] | None        | Column of that line to read, counted from 1. Empty returns the whole line (Excel cells are joined with commas).    |
+
+A line or column that doesn't exist returns an empty value.
+
+For a statement that names the account in cell B4:
+
+```yaml
+mapping:
+  account:
+    target: account
+    transformations:
+      - type: line
+        line: 4
+        column: 2
+```
+
+Or, reading the whole line and keeping only the name:
+
+```yaml
+mapping:
+  account:
+    target: account
+    transformations:
+      - type: line
+        line: 4
+      - type: regex
+        pattern: '^Account:;(.*)$'
+        replacement: '\1'
+```
 
 #### Accepted targets
 
@@ -243,7 +285,7 @@ deduplication:
 
 Since they have a strict format, you don't need to do any mapping, just pay attention to:
 - The `date_format` setting as it can vary between files. Check what your files use
-- The account name is inferred from the file name, so make sure to rename your files accordingly
+- The account name is inferred from the file name, so make sure to rename your files accordingly, or pick the account when importing
 
 A preset is available with the basic settings you need to import these files.
 
