@@ -53,7 +53,20 @@ The name or purpose of the transaction. Required.
 
 #### Amount
 
-The monetary value of the transaction. Required.
+The monetary value of the transaction. Required, unless the transaction has [sub-transactions](#sub-transactions).
+
+#### Sub-transactions
+
+Break a transaction into named parts, e.g. the items of a grocery receipt, or the price and fees of an investment purchase. Optional.
+
+- Each part has a **Name** and an **Amount**, both required. Add as many as you need with **Add sub-transaction**.
+- While a transaction has parts, its amount is **the sum of its parts** and the amount field is hidden. Remove every part to type the amount again.
+- In transaction lists, a transaction with parts shows an **N items** tab at its bottom; click it to see the parts. The investment details page lists them under each movement.
+- Copying a transaction copies its parts. Deleting it deletes them too.
+- The **Content** filter also searches the names of the parts.
+- Transfers can't have parts.
+- Bulk editing the amount skips transactions that have parts, since their amount comes from them. [Transaction Rules](Transaction-Rules#sub-transactions) do the same, but can change the parts themselves.
+- The API returns them as `sub_transactions` (a list of `{"id", "name", "amount"}`) on each transaction, and accepts them when creating or updating one: sending the list replaces all the parts, and `amount` becomes their sum.
 
 #### Category
 
@@ -92,7 +105,8 @@ An Installment Plan is a helper model that generates a series of recurring trans
 
 ### Transaction Details
 
-- **Amount**: Value for each transaction. Required.
+- **Amount**: Value for each transaction. Required, unless it has sub-transactions.
+- **Sub-transactions**: Parts of each installment (e.g. principal and interest), copied to every installment. Unpaid installments follow when you change them; paid ones keep theirs. Optional, see [Sub-transactions](#sub-transactions).
 - **Category**: Primary classification for all transactions. Optional.
 - **Tags**: Labels applied to all transactions. Optional.
 
@@ -116,7 +130,8 @@ A Recurring Transaction is a helper model that generates recurring transactions 
 
 #### Transaction Details
 
-- **Amount**: Value for each transaction. Required.
+- **Amount**: Value for each transaction. Required, unless it has sub-transactions.
+- **Sub-transactions**: Parts of each transaction (e.g. a plan and an equipment rental), copied to every transaction it creates. Unpaid transactions follow when you change them. Optional, see [Sub-transactions](#sub-transactions).
 - **Category**: Primary classification for all transactions. Optional.
 - **Tags**: Labels applied to all transactions. Optional.
 

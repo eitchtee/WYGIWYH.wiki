@@ -48,7 +48,8 @@ The following fields can be modified:
 *   Mute `bool`
 *   Date `datetime.date`
 *   Reference Date `datetime.date`
-*   Amount `Positive Decimal`, `int`, `str (still needs to be a valid number`, `float`
+*   Amount `Positive Decimal`, `int`, `str (still needs to be a valid number`, `float`. Skipped for transactions that have [sub-transactions](#sub-transactions)
+*   Sub-transactions `List[dict]`, see [Sub-transactions](#sub-transactions)
 *   Description `str | None`
 *   Notes `str | None`
 *   Internal ID `str | None`
@@ -66,6 +67,22 @@ When a field accepts a int or str, this means it either accepts an ID of an exis
 
 Unlike other interfaces, rules **do not create inexistent objects** like categories and tags. Make sure anything you set exists beforehand.
 
+#### Sub-transactions
+
+The value is the transaction's **complete new list of parts**, each a `dict` with a `name` and an `amount`, e.g. `[{"name": "Principal", "amount": 95}, {"name": "Fee", "amount": 5}]`. It replaces all the existing parts, and the transaction's amount becomes their sum. Read the current parts from the [`sub_transactions`](#available-variables) variable to add, change or remove only some of them:
+
+| To                  | Value                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------- |
+| Add a part          | `sub_transactions + [{"name": "Fee", "amount": decimal("1.50")}]`                                       |
+| Change a part       | `[{"name": s["name"], "amount": 2 if s["name"] == "Tip" else s["amount"]} for s in sub_transactions]`   |
+| Remove a part       | `[s for s in sub_transactions if s["name"] != "Tip"]`                                                   |
+| Remove all parts    | `[]` (the amount is kept, and can be set again)                                                         |
+
+- Amounts are cut to the account currency's decimal places, the same as the transaction's amount.
+- If the value isn't a list of `{"name": ..., "amount": ...}`, a name is empty or an amount is negative, the action fails and the transaction is left unchanged. Check the `Test` results or logs to see why.
+- Transfers can't have parts, so the action is skipped for them.
+- `amount` is a `Decimal`: multiply it by `decimal("0.05")`, not by `0.05`.
+
 --- 
 
 ## Update or Create Transaction Action
@@ -80,6 +97,8 @@ This action has three main parts:
 *   **Filter**: An optional expression that, if it evaluates to `False`, will prevent this specific action from running.
 *   **Search Criteria**: A set of conditions to find the target transaction. For each field (e.g., `Description`, `Amount`), you can provide a value and an operator (e.g., `contains`, `is exactly`, `greater than`).
 *   **Set Values**: The new values for the fields of the found or created transaction. If a field is left blank, it will not be changed on an update (it will be left empty on creation).
+
+`Sub-transactions` works as in the [Edit Transaction action](#sub-transactions). When it's set, the transaction's amount is the sum of the parts and `Amount` is ignored, so a transaction can be created from its parts alone. Use `my_sub_transactions` for the found transaction's current parts.
 
 
 ## The Evaluation Engine
@@ -116,6 +135,7 @@ The following variables are available, referring to the transaction that trigger
 | `is_paid`              | `True` if the transaction is marked as paid.                 |
 | `description`          | The transaction's description.                               |
 | `amount`               | The transaction's amount (as a Decimal).                     |
+| `sub_transactions`     | The transaction's parts, a list of `{"name": str, "amount": Decimal}`. Empty if it has none. |
 | `notes`                | The transaction's notes.                                     |
 | `date`                 | The transaction's date (as a datetime object).               |
 | `reference_date`       | The transaction's reference date (as a datetime object).     |
@@ -230,3 +250,14 @@ Imagine you have a recurring transaction for a savings goal. When you add a manu
         *   `Reference Date` `is exactly` `date.replace(day=1)` (find the goal transaction for the current month)
     *   **Set Values**:
         *   `Notes`: `my_notes + f"\n- Manual contribution of ${amount} on {date.strftime('%Y-%m-%d')}"`
+
+### Example 5: Add a foreign transaction tax to card purchases
+
+Split every expense on an international card into the purchase and a 6.38% tax.
+
+*   **Trigger**: `account_name == "My travel card" and is_expense`
+*   **Action (Edit Transaction)**:
+    *   **Set field**: `Sub-transactions`
+    *   **To value**: `(sub_transactions or [{"name": description or "Purchase", "amount": amount}]) + [{"name": "Tax", "amount": amount * decimal("0.0638")}]`
+
+A transaction without parts is first turned into one part with its own description and amount, so the tax is added on top of it.
