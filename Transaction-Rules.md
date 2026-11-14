@@ -169,7 +169,7 @@ These variables are always available
 |----------------------------------|---------------------------------------------------------------------------------------------------|
 | `relativedelta`                  | From `dateutil`, used to add or subtract time from dates (e.g., `date + relativedelta(months=1)`). |
 | `datetime`, `date`               | Standard Python objects for working with dates and times.                                         |
-| `str`, `int`, `float`, `Decimal` | Standard Python functions for type casting.                                                       |
+| `str`, `int`, `float`, `decimal` | Standard Python functions for type casting (`decimal` is Python's `Decimal`).                                                       |
 | `transactions(<filter>)`         | A special function to query other transactions. Returns a `TransactionsGetter` object.            |
 | `abs(x)`                         | Returns the absolute value of x                                                                   |
 | `random()`                       | Return the next random floating-point number in the range 0.0 <= X < 1.0                                                                |
@@ -234,7 +234,7 @@ When a "Subscription A" transaction is deleted, create a new "Cancellation Fee" 
     *   **Set Values**:
         *   `Account`: `account_id` (use the same account as the deleted transaction)
         *   `Description`: `'Cancellation Fee for Subscription A'`
-        *   `Amount`: `Decimal("5.00")`
+        *   `Amount`: `decimal("5.00")`
         *   `Type`: `'EX'` (Expense)
 
 ### Example 4: Update a "Goal" transaction
