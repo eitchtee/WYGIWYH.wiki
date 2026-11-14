@@ -66,7 +66,8 @@ Break a transaction into named parts, e.g. the items of a grocery receipt, or th
 - The **Content** filter also searches the names of the parts.
 - Transfers can't have parts.
 - Bulk editing the amount skips transactions that have parts, since their amount comes from them. [Transaction Rules](Transaction-Rules#sub-transactions) do the same, but can change the parts themselves.
-- The API returns them as `sub_transactions` (a list of `{"id", "name", "amount"}`) on each transaction, and accepts them when creating or updating one: sending the list replaces all the parts, and `amount` becomes their sum.
+- The API returns them as `sub_transactions` (a list of `{"id", "name", "amount"}`) on transactions, recurring transactions, installment plans and quick transactions, and accepts them when creating or updating one: sending the list replaces all the parts, and the amount becomes their sum.
+- Backups include them, along with quick transactions.
 
 #### Category
 
