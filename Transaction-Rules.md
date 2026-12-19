@@ -186,6 +186,18 @@ This function allows you to aggregate data from other transactions within a rule
 
 The filter uses Django's ORM filter syntax (e.g., `account__id=5`, `description__contains='Coffee'`).
 
+Filters can use any field of the transaction itself (`description`, `amount`, `date__month`, `is_paid`, ...), and can follow these relations:
+
+*   `account`, and from it `account__group`, `account__currency` and `account__exchange_currency` (e.g. `account__currency__code='USD'`)
+*   `category` (e.g. `category__name='Food'`)
+*   `tags` (e.g. `tags__name='Home'`)
+*   `entities` (e.g. `entities__name='Supermarket'`)
+
+Any other relation can only be compared directly, not followed. For example `installment_plan__isnull=True` works, but `account__owner__username='john'` doesn't. A filter that isn't allowed makes the rule fail with an error in the logs.
+
+> [!NOTE]
+> Since 0.29.0. Earlier versions accepted any relation.
+
 The returned object has the following properties:
 
 *   `.sum`: The sum of the `amount` for the filtered transactions.
